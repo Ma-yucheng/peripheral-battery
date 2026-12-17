@@ -19,20 +19,19 @@ jobs:
           swift --version
           xcodebuild -version || true
 
-      - name: 编译 .app
-        run: ./build.sh
+      - name: 编译 + 打包 DMG（Universal）
+        run: ./make-dmg.sh
 
       - name: 校验产物
         run: |
           plutil -lint build/PeripheralBattery.app/Contents/Info.plist
           codesign -dv build/PeripheralBattery.app
-          ls -la build/PeripheralBattery.app/Contents/MacOS
-
-      - name: 打包 zip
-        run: ditto -c -k --sequesterRsrc --keepParent build/PeripheralBattery.app PeripheralBattery.zip
+          lipo -archs build/PeripheralBattery.app/Contents/MacOS/PeripheralBattery
+          hdiutil verify dist/*.dmg >/dev/null
+          ls -lh dist/
 
       - uses: actions/upload-artifact@v4
         with:
-          name: PeripheralBattery-app
-          path: PeripheralBattery.zip
+          name: PeripheralBattery-dmg
+          path: dist/*.dmg
           if-no-files-found: error

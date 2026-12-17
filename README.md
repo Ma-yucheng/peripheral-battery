@@ -35,6 +35,25 @@ macOS 自带的蓝牙菜单只对少数设备显示电量，第三方的鼠标�
 | 演示模式 | 用 4 台模拟设备预览各模式效果，开关在设置里，条目标注「演示」 |
 | 应用图标 | 自绘的深色 squircle + 电量环 + 电池，Finder / Launchpad / 权限弹窗里都能看到 |
 
+## 直接下载安装（DMG）
+
+不想自己编译的话，直接下载打好的安装包：
+
+**➡️ [下载最新版 DMG](https://github.com/Ma-yucheng/peripheral-battery/releases/latest)**
+（当前版本 `PeripheralBattery-1.1.0.dmg`，Universal：Apple Silicon + Intel）
+
+1. 双击 DMG，把「外设电量.app」拖进 Applications（应用程序）
+2. 首次打开如果提示「无法验证开发者」或「已损坏」：
+   - 系统设置 → 隐私与安全性 → 拉到最下面 → 点「仍要打开」，再打开一次
+   - 或右键 App → 打开
+   - 或终端执行：`xattr -dr com.apple.quarantine /Applications/PeripheralBattery.app`
+3. 首次启动会请求蓝牙权限（点允许），并弹出一次说明页（后台常驻 / 登录项）
+
+> **为什么会被拦？** 本项目没有 Apple 开发者证书，只能做 ad-hoc 本地签名、无法公证，
+> 所以从网上下载后 Gatekeeper 会要求手动放行一次。代码完全公开，你也可以用 `./build.sh` 自己编译。
+>
+> 要求：macOS 14.0+；安装后没有 Dock 图标，看屏幕右上角菜单栏。
+
 ## 快速开始
 
 ```bash
@@ -244,7 +263,8 @@ PeripheralBattery/
 │   ├── Info.plist
 │   └── AppIcon.icns     App 图标（由 tools/make-icon.swift 生成）
 ├── docs/               README 截图
-├── build.sh            编译 .app（ad-hoc 签名）
+├── build.sh            编译 .app（ad-hoc 签名；UNIVERSAL=1 可编 Universal）
+├── make-dmg.sh         打包可直接下载安装的 DMG
 ├── install.sh          编译并替换 /Applications 里已安装的版本
 ├── run.sh              编译并启动（不安装）
 ├── tools/
@@ -298,7 +318,9 @@ PeripheralBattery/
 
 ## 构建要求
 
-- macOS 14.0+，Apple Silicon 或 Intel（`build.sh` 会自动取 `uname -m`）
+- macOS 14.0+，Apple Silicon 或 Intel
+  - `./build.sh` 默认只编当前架构；`UNIVERSAL=1 ./build.sh` 编 Universal（arm64 + x86_64）
+  - `./make-dmg.sh` 默认按 Universal 编译并打包 DMG 到 `dist/`
 - Xcode Command Line Tools（`xcode-select --install`），Swift 5.9+
 - 不需要完整 Xcode、不需要开发者证书（ad-hoc 签名即可本地运行）
 
