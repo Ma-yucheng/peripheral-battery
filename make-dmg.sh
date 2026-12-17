@@ -67,7 +67,11 @@ EOF
 
 echo "==> 制作 DMG: $OUT"
 rm -f "$OUT"
-hdiutil create -volname "$VOL_NAME" -srcfolder "$STAGE" -ov -format UDZO "$OUT" >/dev/null
+# macOS 26+ 推荐 diskutil；旧系统或失败时回退 hdiutil
+if ! diskutil image create from --format UDZO --volumeName "$VOL_NAME" "$STAGE" "$OUT" >/dev/null 2>&1; then
+  echo "   diskutil 创建失败，改用 hdiutil…"
+  hdiutil create -volname "$VOL_NAME" -srcfolder "$STAGE" -ov -format UDZO "$OUT" >/dev/null
+fi
 
 echo "==> 校验 DMG"
 hdiutil verify "$OUT" >/dev/null
